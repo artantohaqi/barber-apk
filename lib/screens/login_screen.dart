@@ -35,7 +35,6 @@ class _LoginScreenState extends State<LoginScreen> {
       if (user != null) {
         int roleId = user['role_id'];
         
-        // Hancurkan layar login dan ganti dengan layar Dashboard
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => DashboardScreen(roleId: roleId)),
@@ -43,7 +42,6 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      // Menampilkan pesan error spesifik, menghapus tulisan 'Exception:' bawaan Dart
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.toString().replaceAll('Exception: ', '')), backgroundColor: Colors.red),
       );
@@ -61,6 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // PERBAIKAN: Kembali menggunakan ikon dan teks
               const Icon(Icons.cut, size: 80, color: Colors.blueGrey),
               const SizedBox(height: 16),
               const Text(

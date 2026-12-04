@@ -7,10 +7,11 @@ import '../services/dashboard_service.dart';
 
 import 'user_management_screen.dart';
 import 'via_payment_screen.dart';
-import 'treatment_screen.dart';
+import 'treatment_screen no.dart';
 import 'pos_screen.dart';
 import 'booking_screen.dart';
 import 'expense_screen.dart';
+import 'stock_screen.dart';
 import 'report_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -75,6 +76,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ListTile(leading: const Icon(Icons.calendar_month), title: const Text('Jadwal Booking'), onTap: () => _nav(context, BookingScreen(roleId: widget.roleId))),
           if (widget.roleId == 1 || widget.roleId == 2)
             ListTile(leading: const Icon(Icons.money_off), title: const Text('Pengeluaran'), onTap: () => _nav(context, const ExpenseScreen())),
+          if (widget.roleId == 1 || widget.roleId == 2)
+            ListTile(leading: const Icon(Icons.inventory_2), title: const Text('Stok Barang'), onTap: () => _nav(context, const StockScreen())),
           if (widget.roleId == 1)
             ListTile(leading: const Icon(Icons.analytics), title: const Text('Laporan Keuangan'), onTap: () => _nav(context, const ReportScreen())),
           const Divider(),
@@ -82,13 +85,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             leading: const Icon(Icons.logout, color: Colors.red), 
             title: const Text('Keluar', style: TextStyle(color: Colors.red)), 
             onTap: () async {
-              // 1. Hancurkan tiket sesi secara permanen di mesin Supabase
               await Supabase.instance.client.auth.signOut();
-              
               if (!context.mounted) return;
-              
-              // 2. Setelah tiket hancur, baru kembalikan pengguna ke rute awal (Splash Screen)
-              // Splash Screen akan melihat tiket kosong dan melempar pengguna ke Login Screen
               Navigator.pushReplacementNamed(context, '/');
             }
           ),
@@ -104,7 +102,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // INISIALISASI FORMATTER RUPIAH
     final formatRp = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
     return Scaffold(
@@ -125,14 +122,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      // PERBAIKAN: Format angka pemasukan dan pengeluaran
-                      Expanded(child: _buildMetricCard('Pemasukan', formatRp.format(_metrics!['incomeToday']), Colors.green, Icons.trending_up)),
+                      Expanded(child: _buildMetricCard('Pemasukan', formatRp.format(_metrics!['incomeToday'] ?? 0), Colors.green, Icons.trending_up)),
                       const SizedBox(width: 12),
-                      Expanded(child: _buildMetricCard('Pengeluaran', formatRp.format(_metrics!['expenseToday']), Colors.red, Icons.trending_down)),
+                      Expanded(child: _buildMetricCard('Pengeluaran', formatRp.format(_metrics!['expenseToday'] ?? 0), Colors.red, Icons.trending_down)),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _buildMetricCard('Pelanggan Hadir', '${_metrics!['customersToday']} Orang', Colors.blueGrey, Icons.people),
+                  // PERBAIKAN: Menambahkan ?? 0 agar aman jika _metrics['customersToday'] merespons null
+                  _buildMetricCard('Pelanggan Hadir', '${_metrics!['customersToday'] ?? 0} Orang', Colors.blueGrey, Icons.people),
                   
                   const SizedBox(height: 32),
                   const Text('Trend Pemasukan Bulan Ini', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),

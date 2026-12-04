@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-// import 'screens/login_screen.dart';
-import 'screens/splash_screen.dart';
-// import 'screens/dashboard_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 import 'providers/cart_provider.dart';
+import 'screens/splash_screen.dart';
 
 void main() async {
   // Wajib dipanggil sebelum inisialisasi yang lain
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Membangun koneksi ke Supabase
+  // Memuat variabel dari file .env
+  await dotenv.load(fileName: '.env');
+
+  // Membangun koneksi ke Supabase dari .env
   await Supabase.initialize(
-    url: 'https://azfanpxgsesbczyxdxob.supabase.co',
-    publishableKey: 'sb_publishable_YukE_NKrMdF-sZfLW2elvQ_J6G4JN2F',
+    url: dotenv.env['SUPABASE_URL'] ?? '',
+    publishableKey: dotenv.env['SUPABASE_PUBLISHABLE_KEY'] ?? '',
   );
 
   runApp(

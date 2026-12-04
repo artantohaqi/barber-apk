@@ -14,10 +14,20 @@ class DashboardService {
     // 1. Metrik Hari Ini
     final paymentsToday = await _supabase.from('payments').select('id, total_harga').gte('jadwal', startOfDay).lte('jadwal', endOfDay);
     final expensesToday = await _supabase.from('expenses').select('harga').gte('tanggal', startOfDay).lte('tanggal', endOfDay);
+
+    // Tarik detail pesanan hari ini dan INNER JOIN dengan filter is_headcount = true
+    final orderDetailsToday = await _supabase
+      .from('order_details')
+      .select('jumlah, payments!inner(jadwal), treatments!inner(is_headcount)')
+      .gte('payments.jadwal', startOfDay)
+      .lte('payments.jadwal', endOfDay)
+      .eq('treatments.is_headcount', true); // Hanya tarik layanan utama
     
     int incomeToday = paymentsToday.fold(0, (sum, i) => sum + (i['total_harga'] as int));
     int expenseToday = expensesToday.fold(0, (sum, i) => sum + (i['harga'] as int));
-    int customersToday = paymentsToday.length;
+
+    // Perhitungan pengunjung berdasarkan kuantitas (jumlah) layanan utama saja
+    int customersToday = orderDetailsToday.fold(0, (sum, item) => sum + (item['jumlah'] as int));
 
     // 2. Trend Pemasukan Bulan Ini
     final paymentsMonth = await _supabase.from('payments').select('jadwal, total_harga').gte('jadwal', startOfMonth).order('jadwal', ascending: true);

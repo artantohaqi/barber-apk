@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -6,7 +5,7 @@ import 'package:intl/intl.dart';
 
 class PdfService {
   
-  // 1. FUNGSI UNTUK MENCETAK NOTA KASIR
+  // 1. FUNGSI UNTUK MENCETAK NOTA KASIR (KEMBALI MENGGUNAKAN TEKS)
   static Future<void> generateNota({
     required String namaNota,
     required String namaCustomer,
@@ -22,35 +21,28 @@ class PdfService {
 
     final customFormat = PdfPageFormat(80 * PdfPageFormat.mm, 105 * PdfPageFormat.mm, marginAll: 4 * PdfPageFormat.mm);
 
-    final logoImageBytes = await rootBundle.load('assets/images/logo.jpg');
-    final logoImage = pw.MemoryImage(logoImageBytes.buffer.asUint8List());
-
     pdf.addPage(
       pw.Page(
         pageFormat: customFormat, 
         build: (pw.Context context) {
           const double fSize = 9; 
+          const double fTitle = 14;
 
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Center(
-                child: pw.Image(logoImage, height: 40), 
-              ),
-              pw.SizedBox(height: 4),
+              // PERBAIKAN: Kembali menggunakan teks biasa
+              pw.Center(child: pw.Text('bintangss barbershop', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: fTitle))),
               pw.Center(child: pw.Text('+62 895-6095-13838', style: const pw.TextStyle(fontSize: fSize))),
               pw.SizedBox(height: 6),
               pw.Divider(thickness: 1, color: PdfColors.grey400),
               pw.SizedBox(height: 4),
-              
               if (namaCustomer.isNotEmpty) pw.Text('Pelanggan : $namaCustomer', style: const pw.TextStyle(fontSize: fSize)),
               pw.Text('Tanggal : $tglString', style: const pw.TextStyle(fontSize: fSize)),
               pw.Text('Nota : $namaNota', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
               pw.SizedBox(height: 4),
-              
               pw.Divider(thickness: 1, color: PdfColors.grey400),
               pw.SizedBox(height: 4),
-              
               pw.Expanded(
                 child: pw.ListView(
                   children: items.map((item) => pw.Column(
@@ -71,7 +63,6 @@ class PdfService {
                   )).toList(),
                 )
               ),
-              
               pw.Divider(thickness: 1, color: PdfColors.grey400),
               pw.SizedBox(height: 2),
               pw.Row(
@@ -92,7 +83,7 @@ class PdfService {
     await Printing.layoutPdf(onLayout: (PdfPageFormat format) async => pdf.save(), name: namaNota);
   }
 
-  // 2. FUNGSI UNTUK MENCETAK LAPORAN KEUANGAN PDF
+  // 2. FUNGSI UNTUK MENCETAK LAPORAN KEUANGAN PDF (Dipertahankan dengan via payment)
   static Future<void> generateLaporan({
     required Map<String, dynamic> data, 
     required DateTime start, 
@@ -106,7 +97,6 @@ class PdfService {
     List<String> headers = [];
     
     if (type == 'Pemasukan') {
-      // PERBAIKAN: Menambahkan kolom 'Metode'
       headers = ['No', 'Tanggal', 'Pelanggan', 'Layanan', 'Barber', 'Metode', 'Nominal'];
       final List payments = data['detail_pemasukan'];
       var sortedPayments = List.from(payments)..sort((a, b) => DateTime.parse(a['jadwal']).compareTo(DateTime.parse(b['jadwal'])));
@@ -119,7 +109,6 @@ class PdfService {
         String layanan = details.map((d) => d['treatments']['treatment']).join(', ');
         String barber = details.map((d) => d['barbers']['users']['username']).toSet().join(', ');
         
-        // Menarik via_payment
         String viaName = p['via_payments'] != null ? p['via_payments']['via'] : '-';
 
         tableData.add([(i++).toString(), tgl, p['nama'] ?? '-', layanan, barber, viaName, formatRp.format(p['total_harga'])]);
@@ -138,7 +127,6 @@ class PdfService {
       headers = ['No', 'Tanggal', 'Keterangan', 'Pemasukan', 'Pengeluaran'];
       List<Map<String, dynamic>> combined = [];
       for (var p in data['detail_pemasukan']) {
-        // PERBAIKAN: Menambahkan Via Payment ke dalam keterangan
         String viaName = p['via_payments'] != null ? p['via_payments']['via'] : '-';
         combined.add({ 
           'date': DateTime.parse(p['jadwal']).toLocal(), 
